@@ -1,5 +1,5 @@
 import pytest
-from src.main import Product, Category, Smartphone, LawnGrass
+from main import Product, Category, Smartphone, LawnGrass
 
 # --- ФИКСТУРЫ ---
 @pytest.fixture

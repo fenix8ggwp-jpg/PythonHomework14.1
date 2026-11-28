@@ -1,147 +1,113 @@
 import json
 from typing import List, Optional
 
-
 class Product:
-    """Класс для описания товара."""
-    name: str
-    description: str
-    quantity: int
+    """Базовый класс для всех продуктов."""
 
-    def __init__(
-        self, name: str, description: str, price: float, quantity: int
-    ) -> None:
-        """Инициализация товара."""
+    def __init__(self, name: str, description: str, price: float, quantity: int):
         self.name = name
         self.description = description
-        self.__price = price
+        self.__price = price  # Приватный атрибут цены (из домашки 14.2)
         self.quantity = quantity
 
     @property
-    def price(self) -> float:
-        """Геттер для получения цены."""
+    def price(self):
+        """Геттер для цены."""
         return self.__price
 
     @price.setter
-    def price(self, new_price: float) -> None:
-        """Сеттер для установки цены с проверкой."""
+    def price(self, new_price: float):
+        """Сеттер для цены с проверкой."""
         if new_price <= 0:
             print("Цена не должна быть нулевая или отрицательная")
-            return
+        else:
+            self.__price = new_price
 
-        if new_price < self.__price:
-            confirm = input(
-                f"Вы уверены, что хотите понизить цену "
-                f"с {self.__price} до {new_price}? (y/n): "
-            )
-            if confirm.lower() != 'y':
-                return
+    def __str__(self):
+        """Строковое отображение."""
+        return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
 
-        self.__price = new_price
+    def __add__(self, other):
+        """
+        Сложение товаров
+        Задание 2: Ограничение сложения по типу.
+        """
+        # Проверяем, что типы объектов абсолютно одинаковые
+        if type(self) is not type(other):
+            raise TypeError("Нельзя складывать товары разных классов!")
 
-    def __str__(self) -> str:
-        """Строковое отображение товара."""
-        return (
-            f"{self.name}, {self.price} руб. "
-            f"Остаток: {self.quantity} шт."
-        )
-
-    def __add__(self, other: 'Product') -> float:
-        """Сложение товаров (общая стоимость на складе)."""
-        if isinstance(other, Product):
-            return (
-                (self.price * self.quantity) +
-                (other.price * other.quantity)
-            )
-        raise TypeError("Можно складывать только товары!")
-
-    @classmethod
-    def new_product(
-        cls, product_data: dict,
-        existing_products: Optional[List['Product']] = None
-    ) -> 'Product':
-        """Класс-метод для создания товара из словаря."""
-        name = product_data.get("name")
-        description = product_data.get("description")
-        price = product_data.get("price")
-        quantity = product_data.get("quantity")
-
-        if existing_products:
-            for prod in existing_products:
-                if prod.name == name:
-                    prod.quantity += quantity
-                    if price > prod.price:
-                        prod._Product__price = price
-                    return prod
-
-        return cls(name, description, price, quantity)
+        # Считаем общую стоимость: (цена * количество) + (цена * количество)
+        return (self.price * self.quantity) + (other.price * other.quantity)
 
 
 class Category:
-    """Класс для описания категории товаров."""
-    name: str
-    description: str
+    """Класс категории товаров."""
 
-    category_count: int = 0
-    product_count: int = 0
+    # Атрибуты класса
+    total_categories = 0
+    total_products = 0
 
-    def __init__(
-        self, name: str, description: str,
-        products: Optional[List[Product]] = None
-    ) -> None:
-        """Инициализация категории."""
+    def __init__(self, name: str, description: str):
         self.name = name
         self.description = description
-        self.__products = products if products else []
+        self.__products = []  # Приватный список товаров
 
-        Category.category_count += 1
-        Category.product_count += len(self.__products)
+        # Увеличиваем счетчики при создании категории
+        Category.total_categories += 1
 
-    def add_product(self, product: Product) -> None:
-        """Добавление продукта в категорию."""
+    def add_product(self, product):
+        """
+        Добавление продукта в категорию.
+        Задание 3 (текущее): Защита от добавления посторонних объектов.
+        """
+        # Проверяем, является ли объект экземпляром Product или его наследником
+        if not isinstance(product, Product):
+            raise TypeError("В категорию можно добавлять только объекты Product и его наследников!")
+
         self.__products.append(product)
-        Category.product_count += 1
-
-    def get_products(self) -> List[Product]:
-        """Возвращает список объектов Product."""
-        return self.__products
+        Category.total_products += 1
 
     @property
-    def products(self) -> str:
-        """Геттер для вывода списка товаров в виде строки."""
-        return "".join([str(prod) + "\n" for prod in self.__products])
+    def products(self):
+        """
+        Геттер для вывода списка товаров.
+        """
+        return "\n".join([str(product) for product in self.__products])
 
-    def __str__(self) -> str:
+    def __str__(self):
         """Строковое отображение категории."""
-        total_quantity = sum(
-            prod.quantity for prod in self.__products
-        )
-        return (
-            f"{self.name}, количество продуктов: "
-            f"{total_quantity} шт."
-        )
+        # Считаем общее количество товаров на складе
+        total_quantity = sum(product.quantity for product in self.__products)
+        return f"{self.name}, количество продуктов: {total_quantity} шт."
 
 
-class CategoryIterator:
-    """Итератор для перебора товаров в категории."""
+class Smartphone(Product):
+    """Класс Смартфон (наследник Product)."""
 
-    def __init__(self, category: Category):
-        """Инициализация итератора."""
-        self._products = category.get_products()
-        self._index = 0
+    def __init__(self, name: str, description: str, price: float, quantity: int,
+                 efficiency: int, model: str, memory: int, color: str):
+        # Вызываем конструктор родителя
+        super().__init__(name, description, price, quantity)
 
-    def __iter__(self):
-        """Возвращает итератор."""
-        return self
+        # Добавляем уникальные атрибуты смартфона
+        self.efficiency = efficiency
+        self.model = model
+        self.memory = memory
+        self.color = color
 
-    def __next__(self) -> Product:
-        """Возвращает следующий товар."""
-        if self._index < len(self._products):
-            result = self._products[self._index]
-            self._index += 1
-            return result
-        raise StopIteration
 
+class LawnGrass(Product):
+    """Класс Трава газонная (наследник Product)."""
+
+    def __init__(self, name: str, description: str, price: float, quantity: int,
+                 country: str, germination_period: str, color: str):
+        # Вызываем конструктор родителя
+        super().__init__(name, description, price, quantity)
+
+        # Добавляем уникальные атрибуты травы
+        self.country = country
+        self.germination_period = germination_period
+        self.color = color
 
 def load_data_from_json(file_path: str) -> List[Category]:
     """Загрузка категорий и товаров из JSON."""
@@ -152,6 +118,7 @@ def load_data_from_json(file_path: str) -> List[Category]:
     for cat_data in data:
         products = []
         for prod_data in cat_data.get("products", []):
+            # Создаем продукт через метод класса Product
             product = Product.new_product(prod_data)
             products.append(product)
 
@@ -163,3 +130,4 @@ def load_data_from_json(file_path: str) -> List[Category]:
         categories.append(category)
 
     return categories
+
