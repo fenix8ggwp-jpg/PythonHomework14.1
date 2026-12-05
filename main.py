@@ -1,10 +1,12 @@
 # src/main.py
 from src.models import load_data_from_json, Category, Smartphone, LawnGrass
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # 1. Создаем объекты
     phone1 = Smartphone("iPhone 15", "Флагман", 80000, 2, 100, "15 Pro", 256, "Черный")
-    phone2 = Smartphone("Samsung S24", "Флагман", 70000, 1, 95, "S24 Ultra", 512, "Серый")
+    phone2 = Smartphone(
+        "Samsung S24", "Флагман", 70000, 1, 95, "S24 Ultra", 512, "Серый"
+    )
     grass = LawnGrass("Газон", "Для дачи", 1500, 10, "Россия", "14 дней", "Зеленый")
 
     # 2. Проверяем сложение (должно работать)

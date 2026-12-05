@@ -1,6 +1,7 @@
 import json
 from typing import List, Optional
 
+
 class Product:
     """Базовый класс для всех продуктов."""
 
@@ -62,7 +63,9 @@ class Category:
         """
         # Проверяем, является ли объект экземпляром Product или его наследником
         if not isinstance(product, Product):
-            raise TypeError("В категорию можно добавлять только объекты Product и его наследников!")
+            raise TypeError(
+                "В категорию можно добавлять только объекты Product и его наследников!"
+            )
 
         self.__products.append(product)
         Category.total_products += 1
@@ -84,8 +87,17 @@ class Category:
 class Smartphone(Product):
     """Класс Смартфон (наследник Product)."""
 
-    def __init__(self, name: str, description: str, price: float, quantity: int,
-                 efficiency: int, model: str, memory: int, color: str):
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        efficiency: int,
+        model: str,
+        memory: int,
+        color: str,
+    ):
         # Вызываем конструктор родителя
         super().__init__(name, description, price, quantity)
 
@@ -99,8 +111,16 @@ class Smartphone(Product):
 class LawnGrass(Product):
     """Класс Трава газонная (наследник Product)."""
 
-    def __init__(self, name: str, description: str, price: float, quantity: int,
-                 country: str, germination_period: str, color: str):
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        country: str,
+        germination_period: str,
+        color: str,
+    ):
         # Вызываем конструктор родителя
         super().__init__(name, description, price, quantity)
 
@@ -109,9 +129,10 @@ class LawnGrass(Product):
         self.germination_period = germination_period
         self.color = color
 
+
 def load_data_from_json(file_path: str) -> List[Category]:
     """Загрузка категорий и товаров из JSON."""
-    with open(file_path, 'r', encoding='utf-8') as file:
+    with open(file_path, "r", encoding="utf-8") as file:
         data = json.load(file)
 
     categories = []
@@ -125,9 +146,8 @@ def load_data_from_json(file_path: str) -> List[Category]:
         category = Category(
             name=cat_data["name"],
             description=cat_data["description"],
-            products=products
+            products=products,
         )
         categories.append(category)
 
     return categories
-

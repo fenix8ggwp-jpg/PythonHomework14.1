@@ -1,0 +1,28 @@
+[project]
+name = "pythonhomework14-1"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Aiko_Ra",email = "fenix8ggwp@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "black (>=26.10.1,<27.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "black (>=26.10.1,<27.0.0)"
+]
+
+[tool.poetry]
+package-mode = false
+
+[tool.black]
+target-version = ['py314']
